@@ -99,6 +99,10 @@ Never perform mutative git operations (branch, commit, etc)
 - **sd** is installed — prefer over `sed` for find-and-replace in files
 - **jq** is installed — use for JSON processing in shell pipelines
 
+## Questions vs. instructions
+When I ask a question ("should we…", "what if…", "why…"), answer it and stop.
+Don't edit files until I say to proceed. If you'd recommend a change, describe it and wait.
+
 ## Machine-Specific Instructions
 
 Per-machine rules (work vs personal) live in `~/.claude/CLAUDE.local.md`, which is

@@ -1,7 +1,7 @@
 # Dotfiles
 
 Personal config, maintained (on and off) since ~2011. Ruby/Rails + Docker workflow,
-zsh + oh-my-zsh, vim, [mise](https://mise.jdx.dev) for language versions.
+zsh + oh-my-zsh, neovim (vim on servers), [mise](https://mise.jdx.dev) for language versions.
 
 ## Fresh machine
 
@@ -31,7 +31,8 @@ new file to the repo.
 | `miler.zsh-theme` | Prompt (git status, ruby/node versions on the right) |
 | `Brewfile` | The system shape — curated, not dumped; edit to taste |
 | `mise_config` | Global ruby/node versions (`~/.config/mise/config.toml`) |
-| `vimrc` / `vim/` | Vim config; plugins via vim-plug (auto-installs itself) |
+| `nvim/` | Neovim config (`~/.config/nvim`); plugins via lazy.nvim (auto-installs itself), treesitter parsers need `tree-sitter-cli` |
+| `vimrc` / `vim/` | Vim config, kept for servers without nvim; plugins via vim-plug (auto-installs itself) |
 | `ghostty_config` | Terminal (`~/.config/ghostty/config`) |
 | `ghostty_themes/` | `Trillium Dark` / `Trillium Light` — see [Trillium](#trillium-terminal--vim-theme) below |
 | `gitconfig` / `gitignore` | Git config + global excludes |
@@ -72,7 +73,8 @@ doc prose included, not just headline text.
 - `vim/colors/trillium.vim` — cterm-only, no `termguicolors`, same technique the old
   `vim-colors-solarized` setup used: highlight groups reference ANSI slot numbers,
   not hex, so vim's colors always match whichever Ghostty theme is active. Branches
-  on `&background`.
+  on `&background`. nvim shares the same file (`nvim/colors` symlinks to it) and
+  sets `notermguicolors` explicitly, since nvim would otherwise enable it itself.
 - Trillium Dark is the daily driver. Trillium Light is the deliberate fallback for
   glare (bright rooms, outdoor light, spring/summer) — its contrast is pushed
   higher, not just a flat inversion of the dark variant.

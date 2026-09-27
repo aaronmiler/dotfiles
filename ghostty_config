@@ -1,4 +1,5 @@
 font-family = "Hack"
+font-size = 14
 theme = dark:Trillium Dark,light:Trillium Light
 shell-integration-features = no-cursor,no-sudo,no-title
 

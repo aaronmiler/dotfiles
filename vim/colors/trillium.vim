@@ -45,13 +45,13 @@ if &background ==# 'dark'
   hi SpecialComment  ctermfg=4
   hi Debug           ctermfg=4
   hi Underlined      ctermfg=4 cterm=underline
-  hi Error           ctermfg=1 cterm=bold
+  hi Error           ctermfg=1 ctermbg=NONE cterm=bold
   hi Todo            ctermfg=0 ctermbg=3 cterm=bold
 
   hi LineNr          ctermfg=8 ctermbg=NONE
   hi CursorLineNr    ctermfg=3 ctermbg=NONE cterm=bold
   hi CursorLine      ctermbg=0 cterm=NONE
-  hi Visual          ctermbg=0
+  hi Visual          ctermfg=NONE ctermbg=0
   hi Search          ctermfg=0 ctermbg=3
   hi IncSearch       ctermfg=0 ctermbg=1
   hi StatusLine      ctermfg=7 ctermbg=0
@@ -108,13 +108,13 @@ else
   hi SpecialComment  ctermfg=4
   hi Debug           ctermfg=4
   hi Underlined      ctermfg=4 cterm=underline
-  hi Error           ctermfg=1 cterm=bold
+  hi Error           ctermfg=1 ctermbg=NONE cterm=bold
   hi Todo            ctermfg=15 ctermbg=3 cterm=bold
 
   hi LineNr          ctermfg=8 ctermbg=NONE
   hi CursorLineNr    ctermfg=3 ctermbg=NONE cterm=bold
   hi CursorLine      cterm=reverse ctermbg=NONE
-  hi Visual          cterm=reverse
+  hi Visual          ctermfg=NONE ctermbg=NONE cterm=reverse
   hi Search          ctermfg=15 ctermbg=3
   hi IncSearch       ctermfg=15 ctermbg=1
   hi StatusLine      cterm=reverse

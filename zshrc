@@ -3,7 +3,8 @@ ZSH=$HOME/.oh-my-zsh
 
 # Theme Declaration
 ZSH_THEME='miler'
-EDITOR="vim"
+# nvim where installed, vim everywhere else (servers)
+if command -v nvim >/dev/null; then EDITOR="nvim"; else EDITOR="vim"; fi
 
 # Plugins
 plugins=(sublime bundler gem)
@@ -47,8 +48,8 @@ bindkey "^C" send-break
 alias home='cd ~/'
 alias dotfiles='cd ~/dotfiles'
 alias h='history | grep'
-alias v='vim'
-alias vt='vim -p'
+alias v="$EDITOR"
+alias vt="$EDITOR -p"
 alias psg='ps aux | grep'
 alias rerc='. ~/.zshrc'
 alias ls='ls -lhGa'

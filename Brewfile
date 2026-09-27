@@ -15,6 +15,8 @@ brew "ripgrep"
 brew "jq"
 brew "sd"
 brew "fd"
+brew "neovim"
+brew "tree-sitter-cli"  # nvim-treesitter builds parsers with it
 
 # --- Dev ---
 brew "awscli"
