@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 for file in *; do
   case "$file" in
-    README.md|LICENSE|Brewfile|bootstrap.sh|install.sh|miler.zsh-theme|ghostty_config|ghostty_themes|mise_config|nvim|claude|doug|agent_skills) continue ;;
+    README.md|LICENSE|Brewfile|bootstrap.sh|install.sh|miler.zsh-theme|ghostty_config|ghostty_themes|mise_config|nvim|lazygit|claude|doug|agent_skills) continue ;;
   esac
   echo "linking ~/.$file"
   ln -sfn "$PWD/$file" "$HOME/.$file"
@@ -23,6 +23,11 @@ ln -sfn "$PWD/ghostty_themes" "$HOME/.config/ghostty/themes"
 echo "linking nvim config"
 mkdir -p "$HOME/.config"
 ln -sfn "$PWD/nvim" "$HOME/.config/nvim"
+
+# lazygit on macOS ignores ~/.config; it reads from Application Support
+echo "linking lazygit config"
+mkdir -p "$HOME/Library/Application Support/lazygit"
+ln -sf "$PWD/lazygit/config.yml" "$HOME/Library/Application Support/lazygit/config.yml"
 
 echo "linking mise config"
 mkdir -p "$HOME/.config/mise"

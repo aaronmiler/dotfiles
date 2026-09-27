@@ -127,6 +127,25 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   command = [[%s/\s\+$//e]],
 })
 
+-- Pick up edits made outside nvim (agents, git): autoread alone never checks
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
+  command = "checktime",
+})
+
+-- Returning to the lazygit tab puts keys straight back into lazygit
+vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
+  pattern = "term://*lazygit",
+  command = "startinsert",
+})
+
+-- Close the lazygit tab (<Leader>g) when lazygit quits cleanly
+vim.api.nvim_create_autocmd("TermClose", {
+  pattern = "term://*lazygit",
+  callback = function(args)
+    if vim.v.event.status == 0 then vim.api.nvim_buf_delete(args.buf, { force = true }) end
+  end,
+})
+
 ------------------------------------------------------------
 -- Leader mappings
 --
@@ -143,6 +162,17 @@ map(nvo, "<Leader>p", ":r !pbpaste<CR>")
 map(nvo, "<Leader>cp", ":%y+<CR>")
 map(nvo, "<Leader>re", ":w<CR>:!touch ./tmp/restart.txt<CR><CR>")
 map(nvo, "<Leader>sp", ":setlocal spell! spelllang=en_us<CR>")
+
+-- lazygit as a "home" tab: jump to it if it's already open, otherwise open it
+map("n", "<Leader>g", function()
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    if vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win)):match("^term://.*lazygit$") then
+      return vim.api.nvim_set_current_win(win)
+    end
+  end
+  vim.cmd("tabnew | terminal lazygit")
+  vim.cmd.startinsert()
+end)
 
 map(nvo, "<Leader>ls", ":ls<CR>")
 map(nvo, "<Leader>b", ":b ")

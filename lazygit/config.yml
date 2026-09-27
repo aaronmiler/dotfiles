@@ -1,0 +1,18 @@
+gui:
+  # Focused side panel grows, the rest collapse (keeps branches out of the way)
+  expandFocusedSidePanel: true
+
+git:
+  diffRenderers:
+    - colorArg: always
+      command: delta --paging=never
+
+# Run inside nvim (<Leader>g): `e` opens the file in a new tab of the parent
+# nvim and leaves lazygit running as the "home" tab. (The stock nvim-remote
+# preset quits lazygit first.) --remote-tab can't take +line, hence the
+# follow-up :{{line}}.
+os:
+  editPreset: nvim-remote
+  edit: 'nvim --server "$NVIM" --remote-tab {{filename}}'
+  editAtLine: 'nvim --server "$NVIM" --remote-tab {{filename}} && nvim --server "$NVIM" --remote-send ":{{line}}<CR>"'
+  editInTerminal: false
