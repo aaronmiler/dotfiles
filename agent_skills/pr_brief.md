@@ -1,110 +1,121 @@
 ---
 name: pr-brief
-description: Draft a reviewer-orientation brief (risk tier, where to look, blast radius, QA plan) for the current branch's PR, working cold from the repo like a CI step. Use when asked for a PR brief.
+description: Map a branch's changes into a paste-ready PR comment that orients reviewers, plus a private self-review checklist for the author. Runs cold from git alone. Use when asked for a PR brief, before requesting review, or before starting a review.
 ---
 
 # PR Brief
 
-Produce a short brief that orients a reviewer who did NOT write this code: how risky it is, where to look first, what it touches, and how to verify it.
+Produce two things from a branch's changes:
 
-**Assume a cold start.** Everything must come from the repository, git history, and the PR itself, exactly as it would in a CI job. Chat or session context is optional extra input, never a requirement. Run end to end without asking questions; put gaps in the brief instead.
+1. **Author checklist (private).** Things to fix or answer before asking for review. Printed in the terminal only and never part of the comment.
+2. **Reviewer brief (paste-ready).** A PR comment that orients reviewers: what changed, where to spend attention, what's safe to skim, and how to verify. The author reads it, edits it, and posts it under their own name.
 
-The brief supports human review; it does not replace it. Do not approve, and do not call the change safe. Never post, push, or open a PR unless explicitly asked.
+This is a map, not a review. Do not judge correctness, approve, score, or leave style nits. Describe what changed, point at where attention is warranted and why, and phrase concerns as questions for a human. The humans make every call.
 
-## 1. Gather inputs
+## Modes
 
-1. **Base branch.** In order: `$PR_BASE` if set; `gh pr view --json baseRefName` if a PR exists; otherwise `main` (fall back to `master`). Run `git fetch origin <base>` if the base ref isn't available locally. Diff against `git merge-base origin/<base> HEAD`.
-2. **Diff and history.**
-   - `git diff --stat <merge-base>...HEAD`
-   - `git diff <merge-base>...HEAD`
-   - `git log --format='%h %s%n%b' <merge-base>..HEAD`
-3. **Intent sources (cold).** Use whatever exists, in this order:
-   - The PR title/body: `gh pr view --json title,body` (skip if `gh` is unavailable or there is no PR)
-   - Commit messages and bodies
-   - Branch name and any ticket ID in it or in commits (e.g. `ENG-123`). Treat a ticket as a title only; do not assume it has a description
-   - New or changed code comments, docstrings, READMEs, ADRs in the diff
-   - Test names added or changed (they often state intended behavior)
-4. **Session context (optional).** If this is running inside a session that produced the change, also use the agreed plan, constraints, and anything left out of scope. Never depend on it.
-5. **Critical paths.** Read `RISK.md` at the repo root if it exists and match every changed file against its globs. If it is missing, use the default rules in step 2 and note that the team should add one.
-6. **Mechanical signals.** Scan the diff for: DB migrations or schema changes, auth/permission code, money movement or pricing/fee calculation, tenant-isolation logic, external API or webhook integrations, config/env/feature-flag changes, dependency changes, deleted or skipped tests, new public endpoints.
+- `/pr-brief`: author checklist + reviewer brief (default, for the PR author)
+- `/pr-brief reviewer`: reviewer brief only, for someone reviewing a branch they didn't write
 
-To understand impact, read beyond the diff when needed: open the full changed files and search for callers of changed functions (`git grep`).
+## Requirements
 
-## 2. Assign the risk tier
+**Required:** a git repository with the branch checked out. Nothing else.
 
-Rules first, judgment second.
+**Used if present, never assumed:**
+- `gh` CLI (for PR title/body and base branch). Check with `command -v gh` and whether it is authenticated. If it is missing or fails, carry on without it.
+- `RISK.md` or `CODEOWNERS` at the repo root (or `.github/`, `docs/`), which shows which paths the team treats as sensitive. If neither exists, rely on the diff alone.
+- Chat or session context from the session that wrote the code. Use it if it's there; never require it.
 
-- **High:** any changed file matches a `high` path in RISK.md, OR the diff contains a migration/schema change, auth/permission logic, money movement or fee calculation, or tenant-isolation logic.
-- **Medium:** matches a `medium` path, OR touches shared libraries/utilities, external integrations, config/flags, or dependencies.
-- **Low:** everything else (typical CRUD, UI, copy, internal tooling).
+Run end to end without stopping to ask questions. Put gaps in the output.
 
-The PR's tier is the highest tier any single change reaches. You may RAISE the tier with a stated reason. Never lower it below what the rules give.
+## 1. Find the base
 
-## 3. Write the brief
+Try in order and use the first that works:
+1. `$PR_BASE` env var
+2. `gh pr view --json baseRefName -q .baseRefName` (only if gh is available)
+3. `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`)
+4. Whichever of `main` or `master` exists locally or on origin
 
-Use exactly these sections, in this order. Keep Low-tier briefs under ~200 words; High-tier briefs can run longer but stay skimmable.
+If a remote exists, fetch the base quietly; if fetching fails, use the local ref. Diff against `git merge-base <base> HEAD`. If no base can be found, say so and stop.
+
+## 2. Gather
+
+- `git diff --stat <merge-base>...HEAD`
+- `git diff <merge-base>...HEAD`
+- `git log --format='%h %s%n%b' <merge-base>..HEAD`
+- Intent, from whatever exists: the PR title/body (gh), commit messages, the branch name, changed comments/docs, and the names of added or changed tests. Treat ticket IDs as labels only.
+- Context beyond the diff where needed: read full changed files and `git grep` for callers of changed functions.
+- Sensitive areas: any paths listed in RISK.md/CODEOWNERS, plus anything in the diff that involves DB migrations/schema, auth or permissions, money movement or fee/pricing calculation, tenant isolation, external APIs/webhooks, config/env/feature flags, dependencies, or deleted/skipped tests.
+
+## 3. Author checklist (terminal only)
+
+Print under a plain heading `Author checklist (not for the PR)`. List only real items, at most ~6:
+- Changed behavior with no test change: name it
+- Things that look unintended: debug output, commented-out code, unrelated files, leftover TODOs
+- Questions a reviewer will likely ask that the PR description doesn't answer yet
+- Placeholders in the reviewer brief that only the author can fill in
+
+If nothing comes up, print "Nothing flagged."
+
+## 4. Reviewer brief (paste-ready PR comment)
+
+Write it as GitHub-flavored markdown that renders cleanly when pasted into a PR comment:
+- Write in the author's voice, addressed to reviewers ("The main change is…", "Worth a careful look:"), with no "AI" framing in the body.
+- Use relative file paths in backticks. No local absolute paths, no terminal output.
+- Do not use `- [ ]` task-list checkboxes.
+- Put long or optional detail in `<details><summary>…</summary>` blocks so the comment stays short.
+- Mark anything only the author can supply as `<!-- TODO(author): … -->` so it shows up while editing but stays hidden if forgotten.
+- Leave out any section with nothing worth saying. A small CRUD change should be a few lines.
+
+Template:
 
 ```markdown
-## PR Brief
+### Review guide
 
-**Risk: <High | Medium | Low>** — <one line: which rule or reason set the tier>
+**What this does:** <1–3 sentences on what changed and why.>
 
-### Intent
-<1–3 sentences: what the change appears to do and why. End with "(Inferred from: <PR body | commits | branch | code/tests>)". If intent can't be determined with confidence, say so and add it to Open questions.>
+**Touches:** <sensitive areas found in the diff, comma-separated, or "nothing sensitive". Factual, no grade.>
 
-### Read these first
-- `path/to/file.ext` — <why this is the part that matters>
+**Worth a careful look**
+- `path/to/file` — <what changed and why it deserves attention>
 - ...
-(2–5 items, ordered by risk.)
+(2–5 items, most important first.)
 
-### Safe to skim
-<Mechanical changes, renames, generated code, glue. One line.>
+**Safe to skim:** <renames, generated code, glue, moves>
 
-### Blast radius
-- Data: <schema/migration changes, backfills, irreversible writes — or "none">
-- Callers/consumers: <what else depends on changed code>
+<details><summary>Blast radius</summary>
+
+- Data: <schema/migration effects, backfills, irreversible writes, or "none">
+- Callers/consumers: <what else depends on the changed code>
 - Config/flags/deps: <changes, or "none">
 
-### Verification
-- Covered by tests: <what the existing/new tests actually exercise>
-- **Not covered:** <changed behavior with no test coverage — required; write "nothing identified" only if you checked>
-- Manual QA: <concrete steps with expected results>
-- Rollback: <revert, flag off, migration down — and anything that can't be undone>
+</details>
 
-### Open questions
-<Anything the reviewer or author should resolve: unclear intent, assumptions you made, suspicious changes, edge cases with no handling. Omit only if genuinely none.>
+<details><summary>How to verify</summary>
+
+- Tests: <what existing/new tests cover; note changed behavior without tests>
+- Manual: <concrete steps with expected results>
+- Rollback: <revert / flag off / migration down; note anything that can't be undone>
+
+</details>
+
+**Open questions:** <things the author wants input on, or assumptions a reviewer should check. Omit if none.>
+
+<sub>Drafted with pr-brief; reviewed and edited by the author.</sub>
 ```
 
-## 4. Writing rules
+In `reviewer` mode, use the same structure but write it as notes for the reader rather than a comment from the author, and leave out the footer.
 
-- Do not narrate the diff file by file. Point to what matters and why.
-- Be specific: name files, functions, and behaviors. No generic advice ("ensure proper error handling").
-- "Not covered" is the most important field. Look for changed code paths with no corresponding test change and say so plainly.
-- Separate what you know from what you inferred. When unsure, say "unsure".
-- Plain, neutral language. No filler.
+## 5. Rules
 
-## 5. Deliver
+- Don't walk through the diff file by file. Point at what matters and say why.
+- Be specific: name files, functions, and behaviors. No generic advice.
+- Keep observations separate from inferences. Say "unsure" when you are.
+- Concerns are questions ("Is X intended when Y?"), not findings ("Bug: X").
+- Plain, neutral language.
 
-- Always write the brief to `.pr-brief.md` at the repo root and print it.
-- If running interactively, offer (do not do automatically) to use it as the PR body via `gh pr create` / `gh pr edit`.
-- In CI or any non-interactive run, stop after writing the file; the workflow decides whether to post it.
+## 6. Deliver
 
-## RISK.md format (for reference)
-
-If the repo has no RISK.md, include this starter in the brief's closing note:
-
-```markdown
-# Critical paths
-
-## high
-- src/payments/**        # money movement, settlement
-- src/billing/fees/**    # fee/pricing calculation
-- src/auth/**            # authn/authz
-- src/tenancy/**         # tenant isolation
-- db/migrations/**
-
-## medium
-- src/integrations/**    # PMS/POS/partner APIs, webhooks
-- src/lib/**             # shared utilities
-- config/**
-```
+- Print the author checklist first (default mode), then the reviewer brief inside one fenced ```markdown block so it copies cleanly.
+- Also write the reviewer brief alone to `.pr-brief.md` at the repo root, so it can be piped (`pbcopy < .pr-brief.md`, `gh pr comment -F .pr-brief.md`). Tell the author it's there. Suggest adding `.pr-brief.md` to `.git/info/exclude` if it isn't ignored.
+- Never post, push, or edit the PR yourself unless explicitly asked.
