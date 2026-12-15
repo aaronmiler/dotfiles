@@ -11,6 +11,15 @@ description: TypeScript + React conventions — functional components/hooks, fro
   - Shared components in frontend/components
   - Views in frontend/views
   - Prefer views/.../ViewName/ViewName.tsx to index.tsx
+  - A view's sub-components go in sibling files (views/Settings/BranchNames.tsx), one
+    component per file. A tiny piece that only exists to feed another (Delta → Tile) may
+    share its file. Helpers shared across a view's files go in a sibling .ts module, not
+    exported back out of ViewName.tsx
+  - Not everything is a component: extract for reuse, or to contain real complexity (its
+    own state, mutation or effects, or logic that would bury the parent's markup).
+    One-off markup that reads fine inline stays inline. Applies to existing files too —
+    when adding to a file that crams several components together, split it rather than
+    matching the pattern
 - Colocate tests with components
 
 ## Component Organization

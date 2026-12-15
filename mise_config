@@ -5,4 +5,4 @@ compile = false
 
 [tools]
 node = "24"
-ruby = "3.4.9"
+ruby = "3.4.13"
