@@ -1,8 +1,13 @@
 #!/bin/bash
 # Fresh-machine setup: install the system shape (Brewfile), then link dotfiles.
 # Safe to rerun — every step skips what's already in place.
+# --headless skips GUI casks (Slack, 1Password, etc.) — for servers/VMs.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+if [ "${1:-}" = "--headless" ]; then
+  export HOMEBREW_HEADLESS=1
+fi
 
 # Xcode Command Line Tools (git, compilers — brew needs these)
 if ! xcode-select -p &> /dev/null; then

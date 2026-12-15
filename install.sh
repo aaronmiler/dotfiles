@@ -42,6 +42,7 @@ else
   ln -sf "$PWD/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 fi
 touch "$HOME/.claude/CLAUDE.local.md"  # imported by CLAUDE.md; per-machine, not versioned
+touch "$HOME/.zshrc.local"  # sourced by zshrc; per-machine, not versioned
 
 # doug: shared global instructions; profile/settings/auth stay machine-local
 echo "linking doug config"

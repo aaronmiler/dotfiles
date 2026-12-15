@@ -84,6 +84,13 @@ The loop is **clarify → verify → execute → report**:
 ## Git Usage
 Never perform mutative git operations (branch, commit, etc)
 
+## Filesystem / Destructive Actions
+Never delete files (`rm`, `rm -rf`, etc.) without explicit confirmation first -- this applies
+regardless of permission mode, including auto mode. Auto mode covers routine, reversible actions;
+it does not extend consent to destructive ones. If cleaning up my own scratch/test artifacts,
+scope the delete to the exact file(s) I created by name -- never a wildcard or recursive delete
+over a directory shared with the user's real files.
+
 ## Installing Software
 - NEVER install anything on my machine — installing is my decision, every time
 - This covers package managers (npm/brew/gem/pip), installers/install scripts,

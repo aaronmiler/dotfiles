@@ -91,6 +91,7 @@ function mainBranch() {
 alias ga='git add'
 alias gc='git commit'
 alias gd='git diff'
+alias lg='lazygit'
 alias gaa='git add --all .'
 alias gbr='git branch'
 alias gco='git checkout'
@@ -274,7 +275,7 @@ alias console='dexec bundle exec rails console'
 alias generate='dexec bundle exec rails g'
 #alias guard='docker-compose run --rm app guard --force-polling -w spec/'
 alias guard='dc exec -e VITE_RUBY_AUTO_BUILD=true app bundle exec guard'
-alias vgs="dc exec cli vgs"
+alias vgs="docker compose -f ~/Work/infra-dev/docker-compose.yml exec vgs vgs"
 
 # -----------------------------------------
 # Alias' for Work
@@ -284,6 +285,9 @@ export PATH="$HOME/.yarn/bin:$PATH"
 
 # Dedupe PATH (runs last so it catches everything above; keeps rerc from stacking entries)
 typeset -U path
+
+# Machine-specific aliases/exports, not versioned
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
 # Load SSH key into the agent (prompts for passphrase once per boot, cached in
 # the agent only — not stored in the OS keychain). Kept last: if the passphrase

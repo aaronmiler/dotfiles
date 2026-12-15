@@ -22,14 +22,14 @@ brew "tree-sitter-cli"  # nvim-treesitter builds parsers with it
 brew "awscli"
 brew "yarn"
 
-# --- Apps ---
-cask "ghostty"
-cask "sublime-text"
-cask "docker-desktop"
-cask "slack"
-cask "1password"
-cask "ngrok"
+# --- Apps (skipped with --headless) ---
+cask "ghostty" unless ENV["HOMEBREW_HEADLESS"]
+cask "sublime-text" unless ENV["HOMEBREW_HEADLESS"]
+cask "orbstack" unless ENV["HOMEBREW_HEADLESS"]
+cask "slack" unless ENV["HOMEBREW_HEADLESS"]
+cask "1password" unless ENV["HOMEBREW_HEADLESS"]
+cask "ngrok" unless ENV["HOMEBREW_HEADLESS"]
 
-# --- Quick Look niceties ---
-cask "qlmarkdown"
-cask "quicklook-video"
+# --- Quick Look niceties (skipped with --headless) ---
+cask "qlmarkdown" unless ENV["HOMEBREW_HEADLESS"]
+cask "quicklook-video" unless ENV["HOMEBREW_HEADLESS"]
